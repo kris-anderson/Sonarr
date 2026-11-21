@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Net;
+using System.Net.Http;
 using NLog;
 using NzbDrone.Common.Cache;
 using NzbDrone.Common.Extensions;
@@ -58,6 +59,10 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
 
                 return true;
             }
+            catch (HttpRequestException ex)
+            {
+                throw new DownloadClientUnavailableException("Failed to connect to qBittorrent, check your settings.", ex);
+            }
             catch (WebException ex)
             {
                 if (ex.Status == WebExceptionStatus.TrustFailure)
@@ -65,7 +70,7 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
                     throw new DownloadClientUnavailableException("Unable to connect to qBittorrent, certificate validation failed.", ex);
                 }
 
-                throw new DownloadClientException("Failed to connect to qBittorrent, check your settings.", ex);
+                throw new DownloadClientUnavailableException("Failed to connect to qBittorrent, check your settings.", ex);
             }
         }
 
@@ -415,6 +420,10 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
 
                     throw new DownloadClientException("Failed to connect to qBittorrent, check your settings.", ex);
                 }
+                catch (Exception ex) when (ex is HttpRequestException or WebException)
+                {
+                    throw new DownloadClientUnavailableException("Failed to connect to qBittorrent, please check your settings.", ex);
+                }
                 catch (Exception ex)
                 {
                     throw new DownloadClientException("Failed to connect to qBittorrent, please check your settings.", ex);
@@ -447,6 +456,10 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
             catch (HttpException ex)
             {
                 throw new DownloadClientException("Failed to connect to qBittorrent, check your settings.", ex);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or WebException)
+            {
+                throw new DownloadClientUnavailableException("Failed to connect to qBittorrent, please check your settings.", ex);
             }
             catch (Exception ex)
             {
@@ -498,7 +511,7 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
 
                     throw new DownloadClientException("Failed to connect to qBittorrent, please check your settings.", ex);
                 }
-                catch (WebException ex)
+                catch (Exception ex) when (ex is HttpRequestException or WebException)
                 {
                     throw new DownloadClientUnavailableException("Failed to connect to qBittorrent, please check your settings.", ex);
                 }

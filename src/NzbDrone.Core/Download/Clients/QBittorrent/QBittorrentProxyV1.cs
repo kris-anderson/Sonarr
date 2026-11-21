@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Net;
+using System.Net.Http;
 using NLog;
 using NzbDrone.Common.Cache;
 using NzbDrone.Common.Extensions;
@@ -52,9 +53,9 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
 
                 return true;
             }
-            catch (WebException ex)
+            catch (Exception ex) when (ex is HttpRequestException or WebException)
             {
-                throw new DownloadClientException("Failed to connect to qBittorrent, check your settings.", ex);
+                throw new DownloadClientUnavailableException("Failed to connect to qBittorrent, check your settings.", ex);
             }
         }
 
@@ -324,9 +325,9 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
             {
                 throw new DownloadClientException("Failed to connect to qBittorrent, check your settings.", ex);
             }
-            catch (WebException ex)
+            catch (Exception ex) when (ex is HttpRequestException or WebException)
             {
-                throw new DownloadClientException("Failed to connect to qBittorrent, please check your settings.", ex);
+                throw new DownloadClientUnavailableException("Failed to connect to qBittorrent, please check your settings.", ex);
             }
 
             return response.Content;
@@ -368,7 +369,7 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
 
                     throw new DownloadClientException("Failed to connect to qBittorrent, please check your settings.", ex);
                 }
-                catch (WebException ex)
+                catch (Exception ex) when (ex is HttpRequestException or WebException)
                 {
                     throw new DownloadClientUnavailableException("Failed to connect to qBittorrent, please check your settings.", ex);
                 }
